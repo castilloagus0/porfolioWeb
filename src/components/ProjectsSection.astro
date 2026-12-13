@@ -1,70 +1,33 @@
 ---
-const GITHUB_USER = 'castilloagus0';
+import { frontends, backends } from '../config/projects';
 
-interface Repo {
-	name: string;
-	html_url: string;
-	description: string | null;
-	language: string | null;
-	created_at: string;
-	topics: string[];
-	fork: boolean;
-}
+const GITHUB_URL = 'https://github.com/castilloagus0';
 
-let repos: Repo[] = [];
-
-try {
-	const res = await fetch(
-		`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=8`
-	);
-	if (res.ok) {
-		const data = await res.json();
-		repos = data
-			.filter((r: Repo) => !r.fork)
-			.slice(0, 6)
-			.map((r: Repo) => ({
-				name: r.name,
-				html_url: r.html_url,
-				description: r.description,
-				language: r.language,
-				created_at: r.created_at,
-				topics: r.topics || [],
-				fork: r.fork,
-			}));
-	}
-} catch (e) {
-	console.error('Error fetching GitHub repos:', e);
-}
-
-const langToCategory: Record<string, string> = {
-	TypeScript: 'FULL STACK',
-	JavaScript: 'WEB',
-	Python: 'BACKEND',
-	Java: 'BACKEND',
-	'C#': 'BACKEND',
-	Go: 'BACKEND',
-	Rust: 'SISTEMAS',
-	Vue: 'FRONTEND',
-	HTML: 'FRONTEND',
-	CSS: 'FRONTEND',
-};
-
-function getCategory(repo: Repo): string {
-	if (repo.topics?.length) return repo.topics[0].toUpperCase();
-	return langToCategory[repo.language || ''] || (repo.language || 'CÓDIGO');
-}
-
-function getYear(dateStr: string): string {
-	return new Date(dateStr).getFullYear().toString();
-}
-
-function formatRepoName(name: string): string {
-	return name.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
+const solutions = [
+	{
+		title: 'E-commerce',
+		description: 'Tiendas online con medios de pago y envíos integrados.',
+		icon: 'M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z',
+	},
+	{
+		title: 'Sitios para cooperativas',
+		description: 'Con pasarelas de pago integradas.',
+		icon: 'M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z',
+	},
+	{
+		title: 'Pagos de servicios',
+		description: 'Cobro de servicios en línea.',
+		icon: 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z',
+	},
+	{
+		title: 'Sitios web a medida',
+		description: 'Diseñados según lo que necesita cada cliente.',
+		icon: 'M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5',
+	},
+];
 ---
 
 <section id="projects" class="relative py-16 sm:py-20 px-6 sm:px-10 lg:px-16">
-	
 	<div class="max-w-7xl mx-auto">
 		<!-- Header -->
 		<div class="mb-12" data-reveal="fade-up">
@@ -74,63 +37,131 @@ function formatRepoName(name: string): string {
 			<div class="w-16 h-1 bg-blue-500 rounded mt-2"></div>
 		</div>
 
-		<!-- Grid de proyectos -->
-		{repos.length > 0 ? (
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-				{repos.map((repo, i) => (
-					<a
-						href={repo.html_url}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="group block bg-slate-800/50 rounded-xl overflow-hidden border border-slate-700/50 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10"
+		<!-- Frontend: captura de cada sitio dentro de un marco de navegador -->
+		<h3 class="text-lg font-semibold text-slate-200 font-heading mb-5" data-reveal="fade-up">Frontend</h3>
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+			{frontends.map((project, i) => (
+					<article
+						class="group relative flex flex-col bg-slate-800/50 rounded-xl overflow-hidden border border-slate-700/50 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10"
 						data-reveal="fade-up"
-						data-reveal-delay={Math.min(100 + i * 100, 500)}
+						data-reveal-delay={100 + i * 100}
 					>
-						<!-- Área visual / mockup -->
-						<div class="relative h-28 sm:h-32 bg-gradient-to-br from-teal-900/40 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden border-b border-slate-700/50">
-							<div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%239C92AC\' fill-opacity=\'0.15\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
-							<img
-								src={`https://opengraph.githubassets.com/1/${GITHUB_USER}/${repo.name}`}
-								alt={repo.name}
-								class="w-full h-full object-cover object-top opacity-80 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
-								loading="lazy"
-							/>
-							<div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent"></div>
-							<div class="absolute bottom-2 left-3 right-3 flex items-center gap-2">
-								<svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-									<path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-								</svg>
-								<span class="text-white font-medium text-xs truncate">{repo.name}</span>
+						<div class="bg-slate-900 border-b border-slate-700/50">
+							<div class="flex items-center gap-1.5 px-3 py-2">
+								<span class="w-2.5 h-2.5 rounded-full bg-slate-600" />
+								<span class="w-2.5 h-2.5 rounded-full bg-slate-600" />
+								<span class="w-2.5 h-2.5 rounded-full bg-slate-600" />
+								<span class="ml-2 flex-1 truncate rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-400">
+									{project.address}
+								</span>
+							</div>
+							<div class="aspect-[16/10] overflow-hidden">
+								<img
+									src={project.image}
+									alt={`Captura de ${project.title}`}
+									width="1440"
+									height="900"
+									class="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+									loading="lazy"
+								/>
 							</div>
 						</div>
 
-						<!-- Info del proyecto -->
-						<div class="p-4">
-							<p class="text-blue-400 text-xs font-semibold tracking-wider uppercase mb-0.5">
-								{getCategory(repo)} • {getYear(repo.created_at)}
-							</p>
-							<h3 class="text-base font-bold text-white font-heading group-hover:text-blue-400 transition-colors">
-								{formatRepoName(repo.name)}
-							</h3>
-							{repo.description && (
-								<p class="text-slate-400 text-sm mt-1.5 line-clamp-2">{repo.description}</p>
-							)}
+						<div class="flex flex-col flex-1 p-4">
+							<p class="text-blue-400 text-xs font-semibold tracking-wider uppercase mb-0.5">{project.category}</p>
+							<h4 class="text-base font-bold text-white font-heading group-hover:text-blue-400 transition-colors">
+								<a href={project.repo} target="_blank" rel="noopener noreferrer" class="after:absolute after:inset-0">
+									{project.title}
+								</a>
+							</h4>
+							<p class="text-slate-400 text-sm mt-1.5">{project.description}</p>
+							<ul class="flex flex-wrap gap-1.5 mt-3">
+								{project.tech.map((tech) => (
+									<li class="rounded-md bg-slate-700/50 px-2 py-0.5 text-xs text-slate-300">{tech}</li>
+								))}
+							</ul>
+							<div class="mt-auto flex items-center justify-between gap-3 pt-4 text-sm font-semibold">
+								<span class="text-blue-400">Ver repositorio →</span>
+								{project.site && (
+									<a href={project.site} target="_blank" rel="noopener noreferrer" class="relative z-10 text-slate-300 hover:text-white hover:underline">
+										Visitar sitio ↗
+									</a>
+								)}
+							</div>
 						</div>
-					</a>
-				))}
-			</div>
-		) : (
-			<div class="text-center py-12 text-slate-500">
-				<p>No se pudieron cargar los proyectos. Verifica la conexión o el usuario de GitHub.</p>
-				<a
-					href={`https://github.com/${GITHUB_USER}`}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="text-blue-400 hover:underline mt-2 inline-block"
+					</article>
+			))}
+		</div>
+
+		<!-- Backend -->
+		<h3 class="text-lg font-semibold text-slate-200 font-heading mt-12 mb-5" data-reveal="fade-up">Backend</h3>
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+			{backends.map((project, i) => (
+				<div
+					class="group relative flex flex-col bg-slate-800/50 rounded-xl border border-slate-700/50 p-5 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10"
+					data-reveal="fade-up"
+					data-reveal-delay={100 + i * 100}
 				>
-					Ver perfil en GitHub →
-				</a>
+					<p class="text-blue-400 text-xs font-semibold tracking-wider uppercase mb-0.5">{project.category}</p>
+					<h4 class="text-base font-bold text-white font-heading group-hover:text-blue-400 transition-colors">
+						<a href={project.repo} target="_blank" rel="noopener noreferrer" class="after:absolute after:inset-0">
+							{project.title}
+						</a>
+					</h4>
+					<p class="text-slate-400 text-sm mt-1.5">{project.description}</p>
+					<ul class="flex flex-wrap gap-1.5 mt-3">
+						{project.tech.map((tech) => (
+							<li class="rounded-md bg-slate-700/50 px-2 py-0.5 text-xs text-slate-300">{tech}</li>
+						))}
+					</ul>
+					<span class="mt-auto pt-4 text-sm font-semibold text-blue-400">Ver repositorio →</span>
+				</div>
+			))}
+		</div>
+
+		<!-- Trabajo en la empresa -->
+		<h3 class="text-lg font-semibold text-slate-200 font-heading mt-12 mb-5">Mi trabajo en Maser Informática</h3>
+		<div class="overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800/40 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]" data-reveal="fade-up">
+			<div class="border-b border-slate-700/60 p-6 sm:p-8 lg:border-b-0 lg:border-r">
+				<!-- El logo es azul y rojo: necesita fondo blanco -->
+				<img
+					src="/maser-informatica.png"
+					alt="Maser Informática"
+					width="202"
+					height="70"
+					class="h-auto w-40 rounded-lg bg-white p-2.5"
+					loading="lazy"
+				/>
+				<p class="mt-6 text-lg font-bold text-white font-heading">Desarrollador Full Stack</p>
+				<p class="text-sm text-blue-400">Desde diciembre de 2023</p>
+				<p class="mt-3 text-sm leading-relaxed text-slate-300">
+					Integro el equipo de esta empresa de desarrollo de software, creando soluciones para sus clientes.
+				</p>
 			</div>
-		)}
+			<ul class="grid content-center gap-x-8 gap-y-8 p-6 sm:grid-cols-2 sm:p-8">
+				{solutions.map((solution) => (
+					<li class="flex gap-4">
+						<span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+							<svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" d={solution.icon} />
+							</svg>
+						</span>
+						<div>
+							<h4 class="font-semibold text-white font-heading">{solution.title}</h4>
+							<p class="mt-1 text-sm leading-relaxed text-slate-400">{solution.description}</p>
+						</div>
+					</li>
+				))}
+			</ul>
+		</div>
+
+		<a
+			href={GITHUB_URL}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="text-blue-400 hover:underline mt-8 inline-block text-sm"
+		>
+			Ver perfil en GitHub →
+		</a>
 	</div>
 </section>
